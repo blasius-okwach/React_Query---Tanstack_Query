@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Modal from "../UI/Modal.jsx";
 import EventForm from "./EventForm.jsx";
 import { useMutation } from "@tanstack/react-query";
-import { createNewEvent } from "../../util/http.js";
+import { createNewEvent, queryClient } from "../../util/http.js";
 import ErrorBlock from "../UI/ErrorBlock.jsx";
 
 export default function NewEvent() {
@@ -11,6 +11,10 @@ export default function NewEvent() {
 
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: createNewEvent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["events"] });
+      navigate("/events");
+    },
   });
 
   function handleSubmit(formData) {
@@ -35,7 +39,9 @@ export default function NewEvent() {
       {isError && (
         <ErrorBlock
           title="Failed to create event"
-          message={error.info?.message || "Failed to Submit The Event.Try Again Later"}
+          message={
+            error.info?.message || "Failed to Submit The Event.Try Again Later"
+          }
         />
       )}
     </Modal>
